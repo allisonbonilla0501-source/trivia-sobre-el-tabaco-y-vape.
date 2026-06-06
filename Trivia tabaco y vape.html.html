@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia de Concientización: El Tabaco y tu Salud</title>
+    <style>
+        /* --- ESTILOS GENERALES Y VARIABLES --- */
+        :root {
+            --bg-principal: #f5f7fb;
+            --tarjeta-bg: #ffffff;
+            --texto-oscuro: #2c3e50;
+            --texto-claro: #7f8c8d;
+            --azul-web: #3498db;
+            --azul-hover: #2980b9;
+            --verde-correcto: #2ecc71;
+            --verde-fondo: #d4edda;
+            --verde-texto: #155724;
+            --rojo-incorrecto: #e74c3c;
+            --rojo-fondo: #f8d7da;
+            --rojo-texto: #721c24;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background-color: var(--bg-principal);
+            color: var(--texto-oscuro);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- CONTENEDOR DE LA TRIVIA --- */
+        .contenedor-trivia {
+            background-color: var(--tarjeta-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            padding: 35px;
+            width: 100%;
+            max-width: 550px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 24px;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: var(--texto-oscuro);
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: var(--texto-claro);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* --- BARRA DE PROGRESO --- */
+        .barra-progreso {
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progreso-llenado {
+            height: 100%;
+            background-color: var(--azul-web);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* --- PREGUNTA Y BOTONES --- */
+        .texto-pregunta {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .lista-opciones {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-opcion {
+            background-color: #fafbfc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: inherit;
+        }
+
+        .btn-opcion:hover:not([disabled]) {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        /* --- ESTADOS ACERTADO / ERRÓNEO --- */
+        .btn-opcion.opcion-correcta {
+            background-color: var(--verde-correcto) !important;
+            color: white;
+            border-color: var(--verde-correcto);
+        }
+
+        .btn-opcion.opcion-incorrecta {
+            background-color: var(--rojo-incorrecto) !important;
+            color: white;
+            border-color: var(--rojo-incorrecto);
+        }
+
+        /* --- EXPLICACIÓN / RETROALIMENTACIÓN --- */
+        .panel-feedback {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .panel-feedback.exito {
+            background-color: var(--verde-fondo);
+            color: var(--verde-texto);
+        }
+
+        .panel-feedback.error {
+            background-color: var(--rojo-fondo);
+            color: var(--rojo-texto);
+        }
+
+        /* --- BOTÓN ACCIÓN --- */
+        .btn-accion {
+            display: none;
+            width: 100%;
+            background-color: var(--azul-web);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-accion:hover {
+            background-color: var(--azul-hover);
+        }
+
+        /* --- PANTALLA DE RESULTADOS --- */
+        .vista-resultados {
+            display: none;
+            text-align: center;
+        }
+
+        .circulo-puntaje {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: #edf2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--azul-web);
+            margin: 25px auto;
+        }
+
+        .mensaje-final {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="contenedor-trivia">
+    <!-- Vista del Cuestionario -->
+    <div id="vista-quiz">
+        <h1>Trivia del Tabaco</h1>
+        <div class="subtitulo" id="texto-progreso">Pregunta 1 de 10</div>
+        
+        <div class="barra-progreso">
+            <div class="progreso-llenado" id="progreso-llenado"></div>
+        </div>
+
+        <div class="texto-pregunta" id="texto-pregunta">Cargando pregunta...</div>
+        
+        <div class="lista-opciones" id="lista-opciones">
+            <!-- Los botones se generan aquí dinámicamente con JS -->
+        </div>
+
+        <div class="panel-feedback" id="panel-feedback"></div>
+        
+        <button class="btn-accion" id="btn-siguiente" onclick="siguientePregunta()">Siguiente Pregunta</button>
+    </div>
+
+    <!-- Vista Final de Resultados -->
+    <div id="vista-resultados" class="vista-resultados">
+        <h1>Resultados de la Trivia</h1>
+        <div class="circulo-puntaje" id="despliegue-puntaje">0/0</div>
+        <div class="mensaje-final" id="mensaje-final">Mensaje</div>
+        <button class="btn-accion" style="display: block;" onclick="reiniciarQuiz()">Volver a jugar</button>
+    </div>
+</div>
+
+<script>
+    // --- BANCO DE PREGUNTAS EXTENDIDO (10 PREGUNTAS) ---
+    const preguntasTrivia = [
+        {
+            pregunta: "¿Cuál es la sustancia química del tabaco que genera una fuerte adicción en el cerebro?",
+            opciones: ["Alquitrán", "Nicotina", "Monóxido de carbono", "Arsénico"],
+            correcta: 1,
+            explicacion: "La nicotina llega al cerebro en pocos segundos tras ser inhalada, activando circuitos que producen placer y dependencia rápidamente."
+        },
+        {
+            pregunta: "¿Qué sustancias nocivas se han encontrado en los aerosoles de los cigarrillos electrónicos (vapeadores)?",
+            opciones: ["Únicamente vapor de agua destilada.", "Metales pesados, nicotina y químicos cancerígenos.", "Solo saborizantes naturales inofensivos."],
+            correcta: 1,
+            explicacion: "No es simple vapor. Los estudios demuestran que los vapeadores contienen compuestos tóxicos y partículas finas que dañan severamente el tejido pulmonar."
+        },
+        {
+            pregunta: "¿Cuánto tiempo le toma al cuerpo empezar a recuperarse tras apagar el último cigarrillo?",
+            opciones: ["Aproximadamente 20 minutos.", "Unas 24 horas.", "Al menos 3 semanas.", "Un año entero."],
+            correcta: 0,
+            explicacion: "¡Casi al instante! A los 20 minutos de dejar de fumar, el ritmo cardíaco y la presión arterial ya comienzan a disminuir hacia niveles normales."
+        },
+        {
+            pregunta: "¿A qué riesgos de salud se expone directamente un fumador pasivo (quien solo respira el humo ajeno)?",
+            opciones: ["A ninguno, el humo ambiental se disipa rápido.", "Únicamente a tos leve pasajera.", "A cáncer de pulmón, infartos y problemas respiratorios crónicos."],
+            correcta: 2,
+            explicacion: "El humo de segunda mano contiene las mismas toxinas. Los fumadores pasivos tienen un riesgo elevado de padecer enfermedades cardíacas y pulmonares graves."
+        },
+        {
+            pregunta: "¿Qué gas venenoso, presente también en los tubos de escape de los autos, se inhala al fumar un cigarrillo?",
+            opciones: ["Oxígeno puro", "Monóxido de carbono", "Dióxido de nitrógeno", "Helio"],
+            correcta: 1,
+            explicacion: "El monóxido de carbono se adhiere a los glóbulos rojos, reduciendo la cantidad de oxígeno que llega a tus órganos y al corazón."
+        },
+        {
+            pregunta: "Mito o realidad: 'Fumar cigarros light o con filtro reduce por completo el riesgo de padecer cáncer'.",
+            opciones: ["Realidad, el filtro detiene el 100% de las toxinas.", "Mito, los fumadores de cigarros light inhalan igual o más cantidad de sustancias tóxicas."],
+            correcta: 1,
+            explicacion: "Es un mito peligroso. Las personas que fuman cigarros 'light' suelen dar caladas más profundas o fumar más cantidad para compensar la falta de nicotina, absorbiendo el mismo daño."
+        },
+        {
+            pregunta: "¿Qué ocurre con los cilios (pequeños vellos protectores dentro de los pulmones) debido al humo del tabaco?",
+            opciones: ["Se multiplican para limpiar mejor el aire.", "Se paralizan y destruyen, dejando pasar bacterias y mucosidad al pulmón.", "No sufren ningún cambio."],
+            correcta: 1,
+            explicacion: "El humo paraliza los cilios. Al no poder limpiar las vías respiratorias, el cuerpo recurre a la famosa 'tos de fumador' para intentar expulsar la suciedad acumulada."
+        },
+        {
+            pregunta: "A nivel mundial, ¿cuál es la principal causa de muerte que se puede prevenir por completo?",
+            opciones: ["Los accidentes de tránsito.", "El consumo de tabaco.", "Las caídas accidentales.", "La falta de ejercicio físico."],
+            correcta: 1,
+            explicacion: "El tabaquismo es la causa número uno de muerte evitable en el planeta, provocando millones de fallecimientos al año que podrían prevenirse."
+        },
+        {
+            pregunta: "¿Qué impacto estético e higiénico inmediato provoca el consumo constante de tabaco?",
+            opciones: ["Dientes amarillos, mal aliento y envejecimiento prematuro de la piel.", "Aumento del brillo del cabello y piel más tersa.", "Ninguno, los efectos son solo internos."],
+            correcta: 0,
+            explicacion: "El tabaco reduce el flujo sanguíneo en la piel (causando arrugas) y sus componentes tiñen los dientes, además de alterar las papilas gustativas y el olfato."
+        },
+        {
+            pregunta: "Si una persona fuma un paquete de cigarrillos al día, ¿al cabo de un año cuánto dinero aproximado habrá gastado?",
+            opciones: ["Una suma insignificante.", "El equivalente a un electrodoméstico pequeño.", "El costo equivalente a unas buenas vacaciones o ahorros importantes."],
+            correcta: 2,
+            explicacion: "Fumar tiene un alto impacto económico. Sumar el costo diario de los cigarrillos durante 365 días revela un gasto enorme que podría invertirse en metas personales o familiares."
+        }
+    ];
+
+    let indicePreguntaActual = 0;
+    let puntajeTotal = 0;
+
+    // Capturar elementos de la interfaz
+    const vistaQuiz = document.getElementById('vista-quiz');
+    const vistaResultados = document.getElementById('vista-resultados');
+    const textoPregunta = document.getElementById('texto-pregunta');
+    const listaOpciones = document.getElementById('lista-opciones');
+    const textoProgreso = document.getElementById('texto-progreso');
+    const progresoLlenado = document.getElementById('progreso-llenado');
+    const panelFeedback = document.getElementById('panel-feedback');
+    const btnSiguiente = document.getElementById('btn-siguiente');
+
+    // Iniciar la Trivia
+    function iniciarQuiz() {
+        indicePreguntaActual = 0;
+        puntajeTotal = 0;
+        vistaResultados.style.display = 'none';
+        vistaQuiz.style.display = 'block';
+        cargarPregunta();
+    }
+
+    // Cargar Pregunta actual
+    function cargarPregunta() {
+        panelFeedback.style.display = 'none';
+        panelFeedback.className = 'panel-feedback';
+        btnSiguiente.style.display = 'none';
+        listaOpciones.innerHTML = '';
+
+        const datosActuales = preguntasTrivia[indicePreguntaActual];
+        const totalPreguntas = preguntasTrivia.length;
+
+        // Actualizar textos y barra visual
+        textoProgreso.innerText = `Pregunta ${indicePreguntaActual + 1} de ${totalPreguntas}`;
+        progresoLlenado.style.width = `${((indicePreguntaActual + 1) / totalPreguntas) * 100}%`;
+        textoPregunta.innerText = datosActuales.pregunta;
+
+        // Crear botones de respuesta
+        datosActuales.opciones.forEach((opcion, index) => {
+            const boton = document.createElement('button');
+            boton.className = 'btn-opcion';
+            boton.innerText = opcion;
+            boton.onclick = () => verificarRespuesta(index, boton);
+            listaOpciones.appendChild(boton);
+        });
+    }
+
+    // Verificar la opción seleccionada
+    function verificarRespuesta(indiceSeleccionado, botonSeleccionado) {
+        const datosActuales = preguntasTrivia[indicePreguntaActual];
+        const todosLosBotones = listaOpciones.querySelectorAll('.btn-opcion');
+
+        // Desactivar el resto de botones de inmediato
+        todosLosBotones.forEach(btn => btn.disabled = true);
+
+        if (indiceSeleccionado === datosActuales.correcta) {
+            botonSeleccionado.classList.add('opcion-correcta');
+            panelFeedback.innerText = "¡Correcto! " + datosActuales.explicacion;
+            panelFeedback.classList.add('exito');
+            puntajeTotal++;
+        } else {
+            botonSeleccionado.classList.add('opcion-incorrecta');
+            // Resaltar en verde la respuesta que era correcta para educar al usuario
+            todosLosBotones[datosActuales.correcta].classList.add('opcion-correcta');
+            panelFeedback.innerText = "Incorrecto. " + datosActuales.explicacion;
+            panelFeedback.classList.add('error');
+        }
+
+        panelFeedback.style.display = 'block';
+        btnSiguiente.style.display = 'block';
+    }
+
+    // Avanzar de sección
+    function siguientePregunta() {
+        indicePreguntaActual++;
+        if (indicePreguntaActual < preguntasTrivia.length) {
+            cargarPregunta();
+        } else {
+            mostrarResultadosFinales();
+        }
+    }
+
+    // Mostrar el resumen del puntaje
+    function mostrarResultadosFinales() {
+        vistaQuiz.style.display = 'none';
+        vistaResultados.style.display = 'block';
+        
+        const desplieguePuntaje = document.getElementById('despliegue-puntaje');
+        const mensajeFinal = document.getElementById('mensaje-final');
+        
+        desplieguePuntaje.innerText = `${puntajeTotal}/${preguntasTrivia.length}`;
+
+        if (puntajeTotal === preguntasTrivia.length) {
+            mensajeFinal.innerHTML = "<strong>¡Excelente conocimiento!</strong><br>¡Puntaje perfecto! Entiendes perfectamente los componentes del tabaco y los riesgos reales que implican.";
+        } else if (puntajeTotal >= preguntasTrivia.length / 2) {
+            mensajeFinal.innerHTML = "<strong>¡Buen trabajo!</strong><br>Conoces varios efectos nocivos. Compartir esta información con tus conocidos ayuda a salvar vidas.";
+        } else {
+            mensajeFinal.innerHTML = "<strong>¡Gracias por participar!</strong><br>Esta trivia es un espacio de aprendizaje. Conocer estos datos es el paso más importante para cuidar tu salud.";
+        }
+    }
+
+    function reiniciarQuiz() {
+        iniciarQuiz();
+    }
+
+    // Ejecución inicial automática al cargar el navegador
+    iniciarQuiz();
+</script>
+
+</body>
+</html>
